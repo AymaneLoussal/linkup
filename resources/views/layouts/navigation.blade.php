@@ -15,6 +15,16 @@
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                         {{ __('Dashboard') }}
                     </x-nav-link>
+                    <x-nav-link :href="route('friends.requests')" :active="request()->routeIs('friends.requests')">
+                        {{ __('Friend Requests') }}
+                    </x-nav-link>
+                    <x-nav-link :href="route('posts.index')" :active="request()->routeIs('posts.index')">
+                        {{ __('Your Feed') }}
+                    </x-nav-link>
+                    <x-nav-link :href="route('feed')" :active="request()->routeIs('feed')">
+                        Feeds
+                    </x-nav-link>
+
                 </div>
             </div>
 

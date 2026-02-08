@@ -48,4 +48,95 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+    public function sentRequests(){
+        return $this->hasMany(\App\Models\FriendRequest::class, 'sender_id');
+    }
+    public function receivedRequests(){
+        return $this->hasMany(\App\Models\FriendRequest::class, 'receiver_id');
+    }
+
+    public function friendStatusWith($userId)
+    {
+        $me = $this->id;
+
+        // Friends (accepted requests)
+        if (
+            \App\Models\FriendRequest::where(function ($q) use ($me, $userId) {
+                $q->where('sender_id', $me)
+                    ->where('receiver_id', $userId)
+                    ->where('status', 'accepted');
+            })->orWhere(function ($q) use ($me, $userId) {
+                $q->where('sender_id', $userId)
+                    ->where('receiver_id', $me)
+                    ->where('status', 'accepted');
+            })->exists()
+        ) {
+            return 'friends';
+        }
+
+        // Sent (pending requests you sent)
+        if (
+            \App\Models\FriendRequest::where('sender_id', $me)
+                ->where('receiver_id', $userId)
+                ->where('status', 'pending')
+                ->exists()
+        ) {
+            return 'sent';
+        }
+
+        // Received (pending requests you received)
+        if (
+            \App\Models\FriendRequest::where('sender_id', $userId)
+                ->where('receiver_id', $me)
+                ->where('status', 'pending')
+                ->exists()
+        ) {
+            return 'received';
+        }
+
+        // Rejected requests
+        if (
+            \App\Models\FriendRequest::where('sender_id', $me)
+                ->where('receiver_id', $userId)
+                ->where('status', 'rejected')
+                ->exists()
+        ) {
+            return 'rejected';
+        }
+
+        return 'none';
+    }
+    public function likes()
+    {
+        return $this->hasMany(Like::class);
+    }
+    public function friendsIds()
+    {
+        return \App\Models\FriendRequest::where(function ($q) {
+            $q->where('sender_id', $this->id)
+                ->where('status', 'accepted');
+        })
+            ->orWhere(function ($q) {
+                $q->where('receiver_id', $this->id)
+                    ->where('status', 'accepted');
+            })
+            ->get()
+            ->map(function ($request) {
+                return $request->sender_id == $this->id
+                    ? $request->receiver_id
+                    : $request->sender_id;
+            });
+    }
+    public function comments()
+    {
+        return $this->hasMany(Comment::class);
+    }
+
+    public function posts()
+    {
+        return $this->hasMany(Post::class);
+    }
+
+
+
 }

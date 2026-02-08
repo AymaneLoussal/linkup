@@ -52,7 +52,7 @@ class PostController extends Controller
             }
             $post->image = $request->file('image')->store('posts', 'public');
         }
-        $post->content = $request->content;
+        $post->content = $request["content"];
         $post->save();
         return redirect()->route('posts.index')->with('status', 'post updated');
     }
@@ -63,5 +63,6 @@ class PostController extends Controller
         }
         $post->delete();
         return back()->with('status', 'post deleted');
+
     }
 }

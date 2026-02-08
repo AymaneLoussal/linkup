@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use App\Models\User;
+
 
 
 class ProfileController extends Controller
@@ -75,5 +77,14 @@ class ProfileController extends Controller
         $request->session()->regenerateToken();
 
         return Redirect::to('/');
+    }
+    public function show(User $user)
+    {
+        $posts = $user->posts()
+            ->with(['likes', 'comments.user'])
+            ->latest()
+            ->get();
+
+        return view('profile.show', compact('user', 'posts'));
     }
 }
