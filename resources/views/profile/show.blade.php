@@ -16,7 +16,7 @@
                 <p class="mb-2">{{ $post->content }}</p>
 
                 @if ($post->image)
-                    <img src="{{ asset('storage/' . $post->image) }}" class="rounded mb-2">
+                    <img src="{{ Storage::disk(config('filesystems.uploads'))->url($post->image) }}" class="rounded mb-2">
                 @endif
 
                 {{-- INTERACTIONS --}}

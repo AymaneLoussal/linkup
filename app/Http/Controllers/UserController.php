@@ -12,8 +12,9 @@ class UserController extends Controller
         $query = $request->input('q');
         $me = auth()->id();
 
-        $users = User::where('username', 'ILIKE', "%$query%") // PostgreSQL friendly
-        ->where('id', '!=', $me)
+        // whereLike is case-insensitive on Postgres, MySQL and SQLite alike.
+        $users = User::whereLike('username', "%{$query}%")
+            ->where('id', '!=', $me)
             ->limit(10)
             ->get()
             ->map(function ($user) {

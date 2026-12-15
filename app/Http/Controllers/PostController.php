@@ -23,7 +23,7 @@ class PostController extends Controller
 
         $imagePath = null;
         if ($request->hasFile('image')) {
-            $imagePath = $request->file('image')->store('posts', 'public');
+            $imagePath = $request->file('image')->store('posts', config('filesystems.uploads'));
         }
 
         $post = new Post();
@@ -48,9 +48,9 @@ class PostController extends Controller
         ]);
         if($request->hasFile('image')){
             if($post->image){
-                Storage::disk('public')->delete($post->image);
+                Storage::disk(config('filesystems.uploads'))->delete($post->image);
             }
-            $post->image = $request->file('image')->store('posts', 'public');
+            $post->image = $request->file('image')->store('posts', config('filesystems.uploads'));
         }
         $post->content = $request["content"];
         $post->save();
@@ -59,7 +59,7 @@ class PostController extends Controller
     public  function destroy(Post $post){
         $this->authorize('delete', $post);
         if($post->image){
-            Storage::disk('public')->delete($post->image);
+            Storage::disk(config('filesystems.uploads'))->delete($post->image);
         }
         $post->delete();
         return back()->with('status', 'post deleted');

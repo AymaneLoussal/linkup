@@ -52,7 +52,7 @@
             <img
                 class="h-20 w-20 rounded-full object-cover"
                 src="{{ Auth::user()->profile_photo
-            ? asset('storage/' . Auth::user()->profile_photo)
+            ? Storage::disk(config('filesystems.uploads'))->url(Auth::user()->profile_photo)
             : 'https://ui-avatars.com/api/?name=' . urlencode(Auth::user()->name)
         }}"
                 alt="Current Profile Photo"

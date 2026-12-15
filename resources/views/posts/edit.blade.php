@@ -15,7 +15,7 @@
 
                 <input type="file" name="image" class="mb-2">
                 @if($post->image)
-                    <img src="{{ asset('storage/' . $post->image) }}" class="h-24 w-24 rounded mb-2">
+                    <img src="{{ Storage::disk(config('filesystems.uploads'))->url($post->image) }}" class="h-24 w-24 rounded mb-2">
                 @endif
 
                 <button class="bg-blue-500 px-3 py-1 rounded text-white hover:bg-blue-700">Update</button>

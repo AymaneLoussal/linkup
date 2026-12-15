@@ -18,11 +18,5 @@ class Comment extends Model
     {
         return $this->belongsTo(Post::class);
     }
-    // app/Models/Post.php
-    public function comments()
-    {
-        return $this->hasMany(Comment::class)->latest();
-    }
-
 }
 

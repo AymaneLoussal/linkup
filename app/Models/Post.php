@@ -10,7 +10,7 @@ class Post extends Model
     use HasFactory;
 
 
-    protected $table = 'posts'; // <--- ADD THIS LINE
+    protected $table = 'posts';
 
     protected $fillable = [
         'user_id',
@@ -26,6 +26,11 @@ class Post extends Model
     public function likes()
     {
         return $this->hasMany(Like::class);
+    }
+
+    public function comments()
+    {
+        return $this->hasMany(Comment::class)->latest();
     }
 
     public function isLikedBy($user)

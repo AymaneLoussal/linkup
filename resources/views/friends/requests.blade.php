@@ -10,7 +10,7 @@
                     <img
                         class="h-10 w-10 rounded-full"
                         src="{{ $req->sender->profile_photo
-                            ? asset('storage/' . $req->sender->profile_photo)
+                            ? Storage::disk(config('filesystems.uploads'))->url($req->sender->profile_photo)
                             : 'https://ui-avatars.com/api/?name=' . urlencode($req->sender->username)
                         }}"
                     >

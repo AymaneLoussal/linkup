@@ -30,13 +30,13 @@
             <div class="bg-white dark:bg-gray-800 shadow sm:rounded-lg p-4 mb-4">
                 <div class="flex items-center mb-2">
                     <img class="h-10 w-10 rounded-full object-cover mr-2"
-                         src="{{ $post->user->profile_photo ? asset('storage/' . $post->user->profile_photo) : 'https://ui-avatars.com/api/?name=' . urlencode($post->user->username) }}">
+                         src="{{ $post->user->profile_photo ? Storage::disk(config('filesystems.uploads'))->url($post->user->profile_photo) : 'https://ui-avatars.com/api/?name=' . urlencode($post->user->username) }}">
                     <span class="font-semibold">{{ $post->user->username }}</span>
                     <span class="text-gray-500 ml-2 text-sm">{{ $post->created_at->diffForHumans() }}</span>
                 </div>
                 <div class="mb-2">{{ $post->content }}</div>
                 @if($post->image)
-                    <img src="{{ asset('storage/' . $post->image) }}" class="w-full h-64 object-cover rounded mb-2">
+                    <img src="{{ Storage::disk(config('filesystems.uploads'))->url($post->image) }}" class="w-full h-64 object-cover rounded mb-2">
                 @endif
                 @can('update', $post)
                     <a href="{{ route('posts.edit', $post) }}"

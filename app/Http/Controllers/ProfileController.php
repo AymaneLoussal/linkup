@@ -37,11 +37,11 @@ class ProfileController extends Controller
 
         // Handle profile photo
         if ($request->hasFile('profile_photo')) {
-            $path = $request->file('profile_photo')->store('profiles', 'public');
+            $path = $request->file('profile_photo')->store('profiles', config('filesystems.uploads'));
 
             // Delete old photo if exists
             if ($user->profile_photo) {
-                Storage::disk('public')->delete($user->profile_photo);
+                Storage::disk(config('filesystems.uploads'))->delete($user->profile_photo);
             }
 
             $user->profile_photo = $path;

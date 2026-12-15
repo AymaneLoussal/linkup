@@ -30,11 +30,13 @@ Route::get('/users/search', [\App\Http\Controllers\UserController::class, 'searc
 
 require __DIR__.'/auth.php';
 
-Route::get('/posts', [PostController::class, 'index'])->name('posts.index');
-Route::post('/posts', [PostController::class, 'store'])->name('posts.store');
-Route::get('/posts/{post}/edit', [PostController::class, 'edit'])->name('posts.edit');
-Route::put('/posts/{post}', [PostController::class, 'update'])->name('posts.update');
-Route::delete('/posts/{post}', [PostController::class, 'destroy'])->name('posts.destroy');
+Route::middleware('auth')->group(function () {
+    Route::get('/posts', [PostController::class, 'index'])->name('posts.index');
+    Route::post('/posts', [PostController::class, 'store'])->name('posts.store');
+    Route::get('/posts/{post}/edit', [PostController::class, 'edit'])->name('posts.edit');
+    Route::put('/posts/{post}', [PostController::class, 'update'])->name('posts.update');
+    Route::delete('/posts/{post}', [PostController::class, 'destroy'])->name('posts.destroy');
+});
 
 
 use App\Http\Controllers\FriendRequestController;
@@ -57,6 +59,7 @@ Route::get('/friends/requests', function () {
 })->middleware('auth')->name('friends.requests');
 
 Route::post('/post/{post}/like', [\App\Http\Controllers\LikeController::class, 'toggle'])
+    ->middleware('auth')
     ->name('posts.like');
 
 Route::get('/feed', [FeedController::class, 'index'])

@@ -14,7 +14,7 @@
                 <div class="flex items-center mb-2">
                     <img class="h-10 w-10 rounded-full object-cover mr-2"
                          src="{{ $post->user->profile_photo
-                            ? asset('storage/' . $post->user->profile_photo)
+                            ? Storage::disk(config('filesystems.uploads'))->url($post->user->profile_photo)
                             : 'https://ui-avatars.com/api/?name=' . urlencode($post->user->username)
                          }}">
                     <span class="font-semibold">{{ $post->user->username }}</span>
@@ -28,7 +28,7 @@
 
                 {{-- Image --}}
                 @if($post->image)
-                    <img src="{{ asset('storage/' . $post->image) }}"
+                    <img src="{{ Storage::disk(config('filesystems.uploads'))->url($post->image) }}"
                          class="max-h-96 w-full object-cover rounded mb-2">
                 @endif
 

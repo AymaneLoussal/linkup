@@ -16,6 +16,14 @@ return [
     'default' => env('FILESYSTEM_DISK', 'local'),
 
     /*
+    | Disk used for user uploads (profile photos, post images). Keep "public"
+    | on a host with a persistent disk, or set UPLOADS_DISK=s3 to store them
+    | in S3 / Cloudflare R2 when the host's filesystem is wiped on deploy.
+    */
+
+    'uploads' => env('UPLOADS_DISK', 'public'),
+
+    /*
     |--------------------------------------------------------------------------
     | Filesystem Disks
     |--------------------------------------------------------------------------

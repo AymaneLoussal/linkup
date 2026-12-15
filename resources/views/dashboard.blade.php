@@ -47,7 +47,7 @@
                                     <img
                                         class="h-16 w-16 rounded-full object-cover border-2 border-gray-200 dark:border-gray-700"
                                         src="{{ $user->profile_photo
-                                            ? asset('storage/' . $user->profile_photo)
+                                            ? Storage::disk(config('filesystems.uploads'))->url($user->profile_photo)
                                             : 'https://ui-avatars.com/api/?name=' . urlencode($user->username) . '&background=random'
                                         }}"
                                         alt="{{ $user->username }}"

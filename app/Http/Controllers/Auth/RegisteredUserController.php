@@ -40,7 +40,7 @@ class RegisteredUserController extends Controller
         $path = null;
 
         if ($request->hasFile('profile_photo')) {
-            $path = $request->file('profile_photo')->store('profiles', 'public');
+            $path = $request->file('profile_photo')->store('profiles', config('filesystems.uploads'));
         }
 
         $user = User::create([
