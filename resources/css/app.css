@@ -1,3 +1,43 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+    :root { color-scheme: light; }
+    [x-cloak] { display: none !important; }
+    body { @apply bg-paper text-ink font-sans antialiased; }
+    h1, h2, h3 { @apply font-display; }
+    :focus-visible { @apply outline-none ring-2 ring-cobalt-500 ring-offset-2 ring-offset-paper; }
+    ::selection { @apply bg-marigold-300 text-ink; }
+}
+
+@layer components {
+    .card { @apply bg-white rounded-card border border-line; }
+    .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition-colors disabled:opacity-50; }
+    .btn-primary { @apply btn bg-cobalt-500 text-white hover:bg-cobalt-600 active:bg-cobalt-700; }
+    .btn-secondary { @apply btn bg-white text-ink border border-line hover:border-ink/40; }
+    .btn-danger { @apply btn bg-red-700 text-white hover:bg-red-800; }
+    .btn-sm { @apply px-4 py-1.5; }
+    .field { @apply block w-full rounded-xl border-line bg-white text-ink placeholder:text-ink-faint focus:border-cobalt-500 focus:ring-cobalt-500; }
+    .link { @apply font-bold text-cobalt-600 underline decoration-cobalt-200 underline-offset-4 hover:decoration-cobalt-600; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Welcome page: one orchestrated entrance. The two links slide together, then the cards settle in. */
+@media (prefers-reduced-motion: no-preference) {
+    .hero-link { animation: link-up 900ms cubic-bezier(.2, .8, .2, 1) both; }
+    .hero-link-a { --from: -6px 6px; }
+    .hero-link-b { --from: 6px -6px; }
+    .hero-card { animation: settle 700ms cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(450ms + var(--d, 0ms)); }
+}
+@keyframes link-up {
+    from { translate: var(--from); opacity: 0; }
+    to { translate: 0 0; opacity: 1; }
+}
+@keyframes settle {
+    from { transform: translateY(14px); opacity: 0; }
+    to { transform: none; opacity: 1; }
+}

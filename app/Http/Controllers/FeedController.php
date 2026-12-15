@@ -16,9 +16,8 @@ class FeedController extends Controller
         $friendIds = $user->friendsIds();
 
         $posts = Post::with(['user', 'likes', 'comments.user'])
-            ->whereIn('user_id', $friendIds)
-            ->orWhere('user_id', $user->id) // include my posts
-            ->orderBy('created_at', 'desc')
+            ->whereIn('user_id', $friendIds->push($user->id)) // friends + my own posts
+            ->latest()
             ->get();
 
         return view('feed.index', compact('posts'));

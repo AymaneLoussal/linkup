@@ -81,10 +81,15 @@ class ProfileController extends Controller
     public function show(User $user)
     {
         $posts = $user->posts()
-            ->with(['likes', 'comments.user'])
+            ->with(['user', 'likes', 'comments.user'])
             ->latest()
             ->get();
 
-        return view('profile.show', compact('user', 'posts'));
+        $me = auth()->user();
+        $friendStatus = $me && $me->id !== $user->id ? $me->friendStatusWith($user->id) : null;
+        $pendingRequest = $friendStatus === 'received' ? $me->pendingRequestFrom($user->id) : null;
+        $friendCount = $user->friendsIds()->count();
+
+        return view('profile.show', compact('user', 'posts', 'friendStatus', 'pendingRequest', 'friendCount'));
     }
 }

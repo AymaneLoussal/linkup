@@ -32,9 +32,13 @@ class RegisteredUserController extends Controller
 
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
+            'username' => ['required', 'string', 'regex:/^[A-Za-z0-9._-]+$/', 'max:30', 'unique:'.User::class],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             'profile_photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
+        ], [
+            'username.regex' => 'Use only letters, numbers, dots, dashes and underscores, with no spaces.',
+            'username.unique' => 'That username is taken. Try another one.',
         ]);
 
         $path = null;

@@ -1,38 +1,38 @@
-<x-app-layout>
-    <x-slot name="header">
-        Friend Requests
-    </x-slot>
+<x-app-layout title="Friend requests">
+    <div class="mx-auto max-w-2xl">
+        <x-page-header title="Friend requests">People who want to connect with you. Accepting adds their posts to your Home feed.</x-page-header>
 
-    <div class="p-6 max-w-3xl mx-auto space-y-4">
-        @foreach($requests as $req)
-            <div class="flex items-center justify-between border p-3 rounded">
-                <div class="flex items-center space-x-3">
-                    <img
-                        class="h-10 w-10 rounded-full"
-                        src="{{ $req->sender->profile_photo
-                            ? Storage::disk(config('filesystems.uploads'))->url($req->sender->profile_photo)
-                            : 'https://ui-avatars.com/api/?name=' . urlencode($req->sender->username)
-                        }}"
-                    >
-                    <span>{{ $req->sender->username }}</span>
-                </div>
-
-                <div class="flex space-x-2">
-                    <form method="POST" action="{{ route('friends.accept', $req) }}">
-                        @csrf
-                        <button class="bg-green-500 text-white px-3 py-1 rounded">
-                            Accept
-                        </button>
-                    </form>
-
-                    <form method="POST" action="{{ route('friends.decline', $req) }}">
-                        @csrf
-                        <button class="bg-red-500 text-white px-3 py-1 rounded">
-                            Decline
-                        </button>
-                    </form>
-                </div>
-            </div>
-        @endforeach
+        @if ($requests->isEmpty())
+            <x-empty-state title="No requests right now">
+                When someone adds you, their request will wait for you here.
+                <x-slot name="action">
+                    <a href="{{ route('dashboard') }}" class="btn-secondary">Find friends</a>
+                </x-slot>
+            </x-empty-state>
+        @else
+            <ul class="card divide-y divide-line">
+                @foreach ($requests as $req)
+                    <li class="flex flex-wrap items-center justify-between gap-4 p-4 sm:px-5">
+                        <a href="{{ route('profile.show', $req->sender) }}" class="flex min-w-0 items-center gap-3">
+                            <x-avatar :user="$req->sender" />
+                            <span class="min-w-0">
+                                <span class="block truncate font-bold">{{ $req->sender->name }}</span>
+                                <span class="block truncate text-sm text-ink-soft">{{ '@'.$req->sender->username }} · sent {{ $req->created_at->diffForHumans() }}</span>
+                            </span>
+                        </a>
+                        <div class="flex gap-2">
+                            <form method="POST" action="{{ route('friends.accept', $req) }}">
+                                @csrf
+                                <button type="submit" class="btn-primary btn-sm">Accept</button>
+                            </form>
+                            <form method="POST" action="{{ route('friends.decline', $req) }}">
+                                @csrf
+                                <button type="submit" class="btn-secondary btn-sm">Decline</button>
+                            </form>
+                        </div>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
     </div>
 </x-app-layout>

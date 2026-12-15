@@ -20,6 +20,7 @@ class ProfileUpdateRequest extends FormRequest
             'username' => [
                 'required',
                 'string',
+                'regex:/^[A-Za-z0-9._-]+$/',
                 'max:30',
                 Rule::unique('users')->ignore($this->user()->id),
             ],
@@ -33,6 +34,14 @@ class ProfileUpdateRequest extends FormRequest
             ],
             'profile_photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
 
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'username.regex' => 'Use only letters, numbers, dots, dashes and underscores, with no spaces.',
+            'username.unique' => 'That username is taken. Try another one.',
         ];
     }
 }

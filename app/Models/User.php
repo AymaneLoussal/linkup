@@ -94,18 +94,19 @@ class User extends Authenticatable
             return 'received';
         }
 
-        // Rejected requests
-        if (
-            \App\Models\FriendRequest::where('sender_id', $me)
-                ->where('receiver_id', $userId)
-                ->where('status', 'rejected')
-                ->exists()
-        ) {
-            return 'rejected';
-        }
-
         return 'none';
     }
+    /**
+     * The pending friend request this user received from $userId, if any.
+     */
+    public function pendingRequestFrom($userId): ?FriendRequest
+    {
+        return $this->receivedRequests()
+            ->where('sender_id', $userId)
+            ->where('status', 'pending')
+            ->first();
+    }
+
     public function likes()
     {
         return $this->hasMany(Like::class);

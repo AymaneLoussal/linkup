@@ -19,7 +19,7 @@ class CommentController extends Controller
             'content' => $request['content']
         ]);
 
-        return back();
+        return back()->with('status', 'Comment added.');
     }
 
     public function destroy(Comment $comment)

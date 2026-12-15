@@ -1,110 +1,95 @@
-<nav x-data="{ open: false }" class="bg-white dark:bg-gray-800 border-b border-gray-100 dark:border-gray-700">
-    <!-- Primary Navigation Menu -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16">
-            <div class="flex">
-                <!-- Logo -->
-                <div class="shrink-0 flex items-center">
-                    <a href="{{ route('dashboard') }}">
-                        <x-application-logo class="block h-9 w-auto fill-current text-gray-800 dark:text-gray-200" />
-                    </a>
-                </div>
+@php
+    $me = Auth::user();
+    $pendingCount = $me ? $me->receivedRequests()->where('status', 'pending')->count() : 0;
+    $links = $me ? [
+        ['route' => 'feed', 'label' => 'Home'],
+        ['route' => 'posts.index', 'label' => 'Discover'],
+        ['route' => 'dashboard', 'label' => 'Find friends', 'also' => 'users.search'],
+        ['route' => 'friends.requests', 'label' => 'Requests', 'badge' => $pendingCount],
+    ] : [];
+@endphp
+<nav x-data="{ open: false }" class="sticky top-0 z-40 border-b border-line bg-paper/90 backdrop-blur" aria-label="Main">
+    <div class="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <x-wordmark :href="$me ? route('feed') : url('/')" />
 
-                <!-- Navigation Links -->
-                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                        {{ __('Dashboard') }}
+        @auth
+            <div class="hidden items-center gap-1 md:flex">
+                @foreach ($links as $link)
+                    <x-nav-link :href="route($link['route'])" :active="request()->routeIs($link['route'], $link['also'] ?? '__none')">
+                        {{ $link['label'] }}
+                        @if (! empty($link['badge']))
+                            <span class="rounded-full bg-marigold-400 px-2 py-0.5 text-xs font-bold text-ink">{{ $link['badge'] }}<span class="sr-only"> pending</span></span>
+                        @endif
                     </x-nav-link>
-                    <x-nav-link :href="route('friends.requests')" :active="request()->routeIs('friends.requests')">
-                        {{ __('Friend Requests') }}
-                    </x-nav-link>
-                    <x-nav-link :href="route('posts.index')" :active="request()->routeIs('posts.index')">
-                        {{ __('Your Feed') }}
-                    </x-nav-link>
-                    <x-nav-link :href="route('feed')" :active="request()->routeIs('feed')">
-                        Feeds
-                    </x-nav-link>
-
-                </div>
+                @endforeach
             </div>
 
-            <!-- Settings Dropdown -->
-            <div class="hidden sm:flex sm:items-center sm:ms-6">
-                <x-dropdown align="right" width="48">
+            <div class="hidden md:block">
+                <x-dropdown align="right" width="w-56">
                     <x-slot name="trigger">
-                        <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 dark:text-gray-400 bg-white dark:bg-gray-800 hover:text-gray-700 dark:hover:text-gray-300 focus:outline-none transition ease-in-out duration-150">
-                            <div>{{ Auth::user()->name }}</div>
-
-                            <div class="ms-1">
-                                <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                </svg>
-                            </div>
+                        <button type="button" class="flex items-center gap-2 rounded-full p-1 pe-3 hover:bg-white" aria-label="Account menu for {{ $me->username ?: $me->name }}">
+                            <x-avatar :user="$me" size="sm" />
+                            <svg class="h-4 w-4 text-ink-soft" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
                         </button>
                     </x-slot>
 
                     <x-slot name="content">
-                        <x-dropdown-link :href="route('profile.edit')">
-                            {{ __('Profile') }}
-                        </x-dropdown-link>
-
-                        <!-- Authentication -->
+                        <div class="px-3 py-2">
+                            <p class="font-bold">{{ $me->name }}</p>
+                            @if ($me->username)<p class="text-sm text-ink-soft">{{ '@'.$me->username }}</p>@endif
+                        </div>
+                        <x-dropdown-link :href="route('profile.show', $me)">Your profile</x-dropdown-link>
+                        <x-dropdown-link :href="route('profile.edit')">Settings</x-dropdown-link>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
-
-                            <x-dropdown-link :href="route('logout')"
-                                    onclick="event.preventDefault();
-                                                this.closest('form').submit();">
-                                {{ __('Log Out') }}
-                            </x-dropdown-link>
+                            <button type="submit" class="block w-full rounded-lg px-3 py-2 text-start text-sm font-bold text-ink-soft hover:bg-paper hover:text-ink">Log out</button>
                         </form>
                     </x-slot>
                 </x-dropdown>
             </div>
 
-            <!-- Hamburger -->
-            <div class="-me-2 flex items-center sm:hidden">
-                <button @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 dark:text-gray-500 hover:text-gray-500 dark:hover:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-900 focus:outline-none focus:bg-gray-100 dark:focus:bg-gray-900 focus:text-gray-500 dark:focus:text-gray-400 transition duration-150 ease-in-out">
-                    <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
-                        <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                        <path :class="{'hidden': ! open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
+            <button type="button" @click="open = ! open" class="rounded-full p-2 text-ink hover:bg-white md:hidden"
+                    :aria-expanded="open.toString()" aria-controls="mobile-menu" aria-label="Menu">
+                <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path x-show="! open" stroke-linecap="round" stroke-width="2" d="M4 7h16M4 12h16M4 17h16"/>
+                    <path x-show="open" x-cloak stroke-linecap="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        @else
+            <div class="flex items-center gap-2">
+                <a href="{{ route('login') }}" class="btn btn-sm text-ink hover:bg-white">Log in</a>
+                <a href="{{ route('register') }}" class="btn-primary btn-sm">Create account</a>
             </div>
-        </div>
+        @endauth
     </div>
 
-    <!-- Responsive Navigation Menu -->
-    <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
-        <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                {{ __('Dashboard') }}
-            </x-responsive-nav-link>
-        </div>
-
-        <!-- Responsive Settings Options -->
-        <div class="pt-4 pb-1 border-t border-gray-200 dark:border-gray-600">
-            <div class="px-4">
-                <div class="font-medium text-base text-gray-800 dark:text-gray-200">{{ Auth::user()->name }}</div>
-                <div class="font-medium text-sm text-gray-500">{{ Auth::user()->email }}</div>
+    @auth
+        <div id="mobile-menu" x-show="open" x-cloak @click.outside="open = false" class="border-t border-line bg-white px-4 pb-4 pt-2 md:hidden">
+            <div class="space-y-1">
+                @foreach ($links as $link)
+                    <x-responsive-nav-link :href="route($link['route'])" :active="request()->routeIs($link['route'], $link['also'] ?? '__none')">
+                        {{ $link['label'] }}
+                        @if (! empty($link['badge']))
+                            <span class="rounded-full bg-marigold-400 px-2 py-0.5 text-xs font-bold text-ink">{{ $link['badge'] }}<span class="sr-only"> pending</span></span>
+                        @endif
+                    </x-responsive-nav-link>
+                @endforeach
             </div>
-
-            <div class="mt-3 space-y-1">
-                <x-responsive-nav-link :href="route('profile.edit')">
-                    {{ __('Profile') }}
-                </x-responsive-nav-link>
-
-                <!-- Authentication -->
+            <div class="mt-3 flex items-center gap-3 border-t border-line px-4 pt-4">
+                <x-avatar :user="$me" size="sm" />
+                <div>
+                    <p class="font-bold">{{ $me->name }}</p>
+                    <p class="text-sm text-ink-soft">{{ $me->email }}</p>
+                </div>
+            </div>
+            <div class="mt-2 space-y-1">
+                <x-responsive-nav-link :href="route('profile.show', $me)">Your profile</x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('profile.edit')">Settings</x-responsive-nav-link>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-
-                    <x-responsive-nav-link :href="route('logout')"
-                            onclick="event.preventDefault();
-                                        this.closest('form').submit();">
-                        {{ __('Log Out') }}
-                    </x-responsive-nav-link>
+                    <button type="submit" class="flex w-full rounded-xl px-4 py-3 text-base font-bold text-ink-soft hover:bg-paper hover:text-ink">Log out</button>
                 </form>
             </div>
         </div>
-    </div>
+    @endauth
 </nav>

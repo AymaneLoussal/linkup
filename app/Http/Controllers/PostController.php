@@ -11,7 +11,7 @@ class PostController extends Controller
 {
     //
     public function index(){
-        $posts = Post::with('user')->orderBy('created_at', 'desc')->get();
+        $posts = Post::with(['user', 'likes', 'comments.user'])->latest()->get();
         return view('posts.index', compact('posts'));
     }
     public function store(Request $request)
@@ -33,7 +33,7 @@ class PostController extends Controller
         $post->save();
 
 
-        return back()->with('status', 'post created');
+        return back()->with('status', 'Your post is live.');
     }
 
     public  function edit(Post $post){
@@ -54,7 +54,7 @@ class PostController extends Controller
         }
         $post->content = $request["content"];
         $post->save();
-        return redirect()->route('posts.index')->with('status', 'post updated');
+        return redirect()->route('profile.show', $post->user_id)->with('status', 'Post updated.');
     }
     public  function destroy(Post $post){
         $this->authorize('delete', $post);
@@ -62,7 +62,11 @@ class PostController extends Controller
             Storage::disk(config('filesystems.uploads'))->delete($post->image);
         }
         $post->delete();
-        return back()->with('status', 'post deleted');
+
+        // Going back to the edit page of a deleted post would 404.
+        return url()->previous() === route('posts.edit', $post)
+            ? redirect()->route('feed')->with('status', 'Post deleted.')
+            : back()->with('status', 'Post deleted.');
 
     }
 }
